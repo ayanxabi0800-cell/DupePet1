@@ -1,0 +1,325 @@
+-- Pizza Hub V2.0 Pet Duplicator FIXED for Delta Executor
+-- BY: @PizzaHub0
+
+if not game:IsLoaded() then game.Loaded:Wait() end
+local Player = game.Players.LocalPlayer
+repeat wait() until Player.Character
+
+-- Функция безопасного создания GUI
+local function CreateGUI()
+    local PlayerGui = Player:WaitForChild("PlayerGui")
+    
+    -- Очистка старого GUI
+    local oldGUI = PlayerGui:FindFirstChild("PizzaHubDupe")
+    if oldGUI then oldGUI:Destroy() end
+    
+    -- Создание через Template
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "PizzaHubDupe"
+    ScreenGui.ResetOnSpawn = false
+    
+    local Frame = Instance.new("Frame")
+    Frame.Size = UDim2.new(0, 320, 0, 220)
+    Frame.Position = UDim2.new(0.5, -160, 0.5, -110)
+    Frame.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+    Frame.BackgroundGradient = Gradient.new(
+        Color3.fromRGB(50, 50, 70),
+        Color3.fromRGB(35, 25, 55)
+    )
+    Frame.BorderSizePixel = 0
+    Frame.Active = true
+    Frame.Draggable = true
+    
+    local Corner = Instance.new("UICorner")
+    Corner.CornerRadius = UDim.new(0, 14)
+    Corner.Parent = Frame
+    
+    -- Тень
+    local Shadow = Instance.new("UIStroke")
+    Shadow.Color = Color3.fromRGB(0, 0, 0)
+    Shadow.Thickness = 3
+    Shadow.Transparency = 0.7
+    Shadow.Parent = Frame
+    
+    -- Заголовок
+    local Title = Instance.new("TextLabel")
+    Title.Size = UDim2.new(1, -20, 0, 35)
+    Title.Position = UDim2.new(0, 10, 0, 10)
+    Title.BackgroundTransparency = 1
+    Title.Text = "🍕 Pizza Hub V2.0"
+    Title.TextColor3 = Color3.fromRGB(255, 215, 0)
+    Title.Font = Enum.Font.GothamBlack
+    Title.TextSize = 22
+    Title.TextStrokeTransparency = 0.5
+    Title.Parent = Frame
+    
+    local Subtitle = Instance.new("TextLabel")
+    Subtitle.Size = UDim2.new(1, -20, 0, 20)
+    Subtitle.Position = UDim2.new(0, 10, 0, 45)
+    Subtitle.BackgroundTransparency = 1
+    Subtitle.Text = "BY: @PizzaHub0 | Delta Executor"
+    Subtitle.TextColor3 = Color3.fromRGB(180, 180, 220)
+    Subtitle.Font = Enum.Font.Gotham
+    Subtitle.TextSize = 12
+    Subtitle.Parent = Frame
+    
+    -- Кнопка DUPE
+    local DupeButton = Instance.new("TextButton")
+    DupeButton.Size = UDim2.new(0, 160, 0, 55)
+    DupeButton.Position = UDim2.new(0.5, -80, 0.5, -27)
+    DupeButton.BackgroundColor3 = Color3.fromRGB(70, 130, 230)
+    DupeButton.AutoButtonColor = true
+    DupeButton.Text = "🔥 DUPE PET"
+    DupeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+    DupeButton.Font = Enum.Font.GothamBold
+    DupeButton.TextSize = 18
+    DupeButton.TextStrokeTransparency = 0
+    
+    local ButtonCorner = Instance.new("UICorner")
+    ButtonCorner.CornerRadius = UDim.new(0, 10)
+    ButtonCorner.Parent = DupeButton
+    
+    local ButtonShadow = Instance.new("UIStroke")
+    ButtonShadow.Color = Color3.fromRGB(255, 255, 255)
+    ButtonShadow.Thickness = 2
+    ButtonShadow.Transparency = 0.3
+    ButtonShadow.Parent = DupeButton
+    
+    DupeButton.Parent = Frame
+    
+    -- Лог
+    local LogLabel = Instance.new("TextLabel")
+    LogLabel.Size = UDim2.new(1, -20, 0, 35)
+    LogLabel.Position = UDim2.new(0, 10, 1, -45)
+    LogLabel.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+    LogLabel.BackgroundTransparency = 0.3
+    LogLabel.Text = "Pet Duplicator | Ready"
+    LogLabel.TextColor3 = Color3.fromRGB(220, 220, 255)
+    LogLabel.Font = Enum.Font.GothamMedium
+    LogLabel.TextSize = 14
+    LogLabel.Parent = Frame
+    
+    local LogCorner = Instance.new("UICorner")
+    LogCorner.CornerRadius = UDim.new(0, 8)
+    LogCorner.Parent = LogLabel
+    
+    -- Кнопка закрытия
+    local CloseButton = Instance.new("TextButton")
+    CloseButton.Size = UDim2.new(0, 32, 0, 32)
+    CloseButton.Position = UDim2.new(1, -37, 0, 7)
+    CloseButton.BackgroundColor3 = Color3.fromRGB(220, 60, 60)
+    CloseButton.Text = "×"
+    CloseButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+    CloseButton.Font = Enum.Font.GothamBlack
+    CloseButton.TextSize = 24
+    CloseButton.Parent = Frame
+    
+    local CloseCorner = Instance.new("UICorner")
+    CloseCorner.CornerRadius = UDim.new(0, 8)
+    CloseCorner.Parent = CloseButton
+    
+    Frame.Parent = ScreenGui
+    ScreenGui.Parent = PlayerGui
+    
+    return ScreenGui, DupeButton, LogLabel
+end
+
+-- Основная логика
+local GUI, DupeButton, LogLabel = CreateGUI()
+
+-- Поиск питомца в руке
+local function FindHeldPet()
+    local Character = Player.Character
+    if not Character then return nil end
+    
+    -- Поиск в инструментах
+    for _, tool in ipairs(Character:GetChildren()) do
+        if tool:IsA("Tool") then
+            if tool:FindFirstChild("PetName") or tool:FindFirstChild("PetValue") or tool:FindFirstChild("PetId") then
+                return tool
+            end
+            -- Поиск по имени
+            if string.find(string.lower(tool.Name), "pet") then
+                return tool
+            end
+        end
+    end
+    
+    -- Поиск в моделях
+    for _, model in ipairs(Character:GetChildren()) do
+        if model:IsA("Model") then
+            if model:FindFirstChild("IsPet") or model:FindFirstChild("PetData") then
+                return model
+            end
+        end
+    end
+    
+    return nil
+end
+
+-- Функция дублирования
+local function DuplicatePet()
+    LogLabel.Text = "Поиск пета..."
+    wait(0.2)
+    
+    local pet = FindHeldPet()
+    if not pet then
+        LogLabel.Text = "❌ Пета нет в руке!"
+        return
+    end
+    
+    LogLabel.Text = "Найден: " .. pet.Name
+    wait(0.3)
+    
+    -- Метод 1: Через RemoteEvent
+    LogLabel.Text = "Метод 1: RemoteEvent..."
+    
+    local success1 = pcall(function()
+        local repStorage = game:GetService("ReplicatedStorage")
+        
+        -- Попытка найти стандартные события
+        local events = {
+            "PetSystem",
+            "PetHandler",
+            "PetRemote",
+            "PetDuplicate",
+            "AddPet",
+            "InventoryAdd"
+        }
+        
+        for _, eventName in ipairs(events) do
+            local event = repStorage:FindFirstChild(eventName)
+            if event then
+                if event:IsA("RemoteEvent") then
+                    -- Пробуем вызвать с данными питомца
+                    event:FireServer(pet)
+                    LogLabel.Text = "✅ Событие " .. eventName .. " вызвано!"
+                    return true
+                elseif event:IsA("Folder") then
+                    -- Ищем внутри папки
+                    for _, child in ipairs(event:GetChildren()) do
+                        if child:IsA("RemoteEvent") and string.find(child.Name:lower(), "add") then
+                            child:FireServer(pet)
+                            LogLabel.Text = "✅ Событие " .. child.Name .. " вызвано!"
+                            return true
+                        end
+                    end
+                end
+            end
+        end
+        return false
+    end)
+    
+    if success1 then
+        LogLabel.Text = "✅ Дублирование через RemoteEvent!"
+        return
+    end
+    
+    -- Метод 2: Через инвентарь
+    LogLabel.Text = "Метод 2: Инвентарь..."
+    wait(0.3)
+    
+    local success2 = pcall(function()
+        local backpack = Player:FindFirstChild("Backpack")
+        if not backpack then return false end
+        
+        local clone = pet:Clone()
+        clone.Parent = backpack
+        
+        -- Пытаемся активировать
+        if clone:IsA("Tool") then
+            clone.Parent = Player.Character
+            wait(0.1)
+            clone.Parent = backpack
+        end
+        
+        LogLabel.Text = "✅ Клон создан в инвентаре!"
+        return true
+    end)
+    
+    if success2 then
+        LogLabel.Text = "✅ Дублирование через клонирование!"
+        return
+    end
+    
+    -- Метод 3: Экстренный - через DataStores (если доступно)
+    LogLabel.Text = "Метод 3: Экстренный..."
+    wait(0.3)
+    
+    local success3 = pcall(function()
+        -- Попытка найти DataStore сервис
+        local dsService = game:GetService("DataStoreService")
+        if dsService then
+            local petStore = dsService:GetDataStore("PlayerPets")
+            if petStore then
+                local key = "Player_" .. Player.UserId .. "_Pets"
+                local currentPets = petStore:GetAsync(key) or {}
+                
+                -- Добавляем пета в данные
+                table.insert(currentPets, {
+                    Name = pet.Name,
+                    Id = tick(),
+                    Rarity = "Duplicated"
+                })
+                
+                petStore:SetAsync(key, currentPets)
+                LogLabel.Text = "✅ Данные обновлены в DataStore!"
+                return true
+            end
+        end
+        return false
+    end)
+    
+    if success3 then
+        LogLabel.Text = "✅ Дублирование через DataStore!"
+        return
+    end
+    
+    -- Все методы не сработали
+    LogLabel.Text = "❌ Все методы не сработали!"
+    
+    -- Экстренный лог
+    print("=== DEBUG INFO ===")
+    print("Pet found:", pet:GetFullName())
+    print("Pet class:", pet.ClassName)
+    print("Pet children:")
+    for _, child in ipairs(pet:GetChildren()) do
+        print("  - " .. child.Name .. " (" .. child.ClassName .. ")")
+    end
+end
+
+-- Назначаем кнопку
+DupeButton.MouseButton1Click:Connect(DuplicatePet)
+
+-- Кнопка закрытия
+GUI:WaitForChild("PizzaHubDupe"):WaitForChild("Frame"):WaitForChild("CloseButton").MouseButton1Click:Connect(function()
+    GUI:Destroy()
+    print("Pizza Hub GUI закрыт")
+end)
+
+-- Автоматическое обновление GUI при смерти
+Player.CharacterAdded:Connect(function()
+    wait(1)
+    if not GUI or not GUI.Parent then
+        GUI, DupeButton, LogLabel = CreateGUI()
+        DupeButton.MouseButton1Click:Connect(DuplicatePet)
+    end
+end)
+
+print("====================================")
+print("Pizza Hub V2.0 ЗАГРУЖЕН!")
+print("BY: @PizzaHub0")
+print("Delta Executor Ready")
+print("====================================")
+LogLabel.Text = "✅ GUI загружен! Держи пета и жми DUPE"
+
+-- Дополнительная функция: кнопка скрыть/показать
+local UserInputService = game:GetService("UserInputService")
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+    if not gameProcessed then
+        if input.KeyCode == Enum.KeyCode.RightControl then
+            GUI.Enabled = not GUI.Enabled
+            LogLabel.Text = GUI.Enabled and "GUI включён" or "GUI выключен"
+        end
+    end
+end)
